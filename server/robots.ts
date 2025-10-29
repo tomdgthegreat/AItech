@@ -4,7 +4,7 @@ export function setupRobotsRoute(app: Express) {
   app.get("/robots.txt", (req, res) => {
     const baseUrl = `${req.protocol}://${req.get("host")}`;
     
-    const robotsTxt = `# TechPulse - Tech & AI News Aggregator
+    const robotsTxt = `# Tech Intel Daily - Tech & AI Monthly Newsletter
 User-agent: *
 Allow: /
 Disallow: /api/

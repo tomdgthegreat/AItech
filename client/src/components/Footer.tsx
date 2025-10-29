@@ -26,10 +26,10 @@ export function Footer({ onNewsletterSubmit }: FooterProps) {
           {/* About */}
           <div>
             <h3 className="font-bold text-lg mb-4">
-              Tech<span className="text-primary">Pulse</span>
+              Tech Intel <span className="text-primary">Daily</span>
             </h3>
             <p className="text-sm text-muted-foreground mb-4">
-              Your automated source for the latest in tech and AI. Aggregating news from 20+ trusted sources, updated every 2 hours.
+              Your monthly digest of the freshest tech and AI news from 20+ trusted sources.
             </p>
             <div className="flex gap-2">
               <Button size="icon" variant="ghost" asChild data-testid="link-twitter">

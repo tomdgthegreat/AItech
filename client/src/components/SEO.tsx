@@ -21,7 +21,7 @@ export function SEO({
   author,
   tags = [],
 }: SEOProps) {
-  const fullTitle = `${title} | TechPulse`;
+  const fullTitle = `${title} | Tech Intel Daily`;
   const siteUrl = typeof window !== "undefined" ? window.location.origin : "";
   const fullCanonicalUrl = canonicalUrl || (typeof window !== "undefined" ? window.location.href : "");
 
@@ -51,7 +51,7 @@ export function SEO({
     updateMeta("og:type", type, true);
     updateMeta("og:url", fullCanonicalUrl, true);
     updateMeta("og:image", `${siteUrl}${ogImage}`, true);
-    updateMeta("og:site_name", "TechPulse", true);
+    updateMeta("og:site_name", "Tech Intel Daily", true);
 
     // Twitter Card tags
     updateMeta("twitter:card", "summary_large_image");

@@ -61,13 +61,13 @@ export default function Home() {
     <>
       <SEO
         title="Latest Tech & AI News"
-        description="Stay updated with the latest in tech and AI. Automated news aggregation from 20+ trusted sources including OpenAI, DeepMind, Google AI, TechCrunch, The Verge, and more. Updated every 2 hours."
+        description="Stay updated with the freshest tech and AI news. Monthly curated digest from 20+ trusted sources including OpenAI, DeepMind, Google AI, TechCrunch, The Verge, and more."
         tags={["AI", "Technology", "Machine Learning", "Artificial Intelligence", "Tech News", "LLMs", "Research"]}
       />
       <StructuredData
         type="WebSite"
         data={{
-          name: "TechPulse",
+          name: "Tech Intel Daily",
           description: "Your automated source for tech and AI news",
           url: typeof window !== "undefined" ? window.location.origin : "",
         }}

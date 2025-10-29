@@ -75,9 +75,9 @@ ${urls
       const rss = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>TechPulse - Tech & AI News</title>
+    <title>Tech Intel Daily - Tech & AI News</title>
     <link>${baseUrl}</link>
-    <description>Latest tech and AI news from 20+ trusted sources, updated every 2 hours</description>
+    <description>Freshest tech and AI news from 20+ trusted sources, monthly curated digest</description>
     <atom:link href="${baseUrl}/rss" rel="self" type="application/rss+xml"/>
 ${items
   .map(

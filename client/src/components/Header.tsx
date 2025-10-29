@@ -31,7 +31,7 @@ export function Header({ activeTopic = "all", onTopicChange, onNewsletterClick }
             data-testid="link-home"
             className="text-xl font-bold hover:opacity-80 transition-opacity"
           >
-            <span>Tech<span className="text-primary">Pulse</span></span>
+            <span>Tech Intel <span className="text-primary">Daily</span></span>
           </Link>
 
           {/* Topic Pills - hidden on mobile, shown on desktop */}

@@ -1,8 +1,8 @@
-# TechPulse - Tech & AI News Aggregator
+# Tech Intel Daily - Tech & AI Monthly Newsletter
 
 ## Overview
 
-TechPulse is an automated news aggregation platform focused on technology and AI content. The application collects, processes, ranks, and displays articles from 20+ trusted sources including official AI company blogs, tech media outlets, research papers, and community platforms. Content is ingested every 2 hours via RSS feeds and public APIs, processed with deduplication and topic classification, then ranked using a weighted scoring algorithm. The frontend provides a clean, content-first reading experience with topic filtering, trending stories, and SEO optimization.
+Tech Intel Daily is an automated news aggregation platform focused on delivering the freshest technology and AI content in a monthly curated digest. The application collects, processes, ranks, and displays articles from 20+ trusted sources including official AI company blogs, tech media outlets, research papers, and community platforms. Content is ingested every 2 hours via RSS feeds and public APIs, processed with deduplication and topic classification, then ranked using a weighted scoring algorithm. The frontend provides a clean, content-first reading experience with topic filtering, trending stories, and SEO optimization.
 
 ## User Preferences
 

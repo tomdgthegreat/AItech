@@ -1,4 +1,4 @@
-# TechPulse - Tech & AI News Aggregator
+# Tech Intel Daily - Tech & AI Monthly Newsletter
 User-agent: *
 Allow: /
 Disallow: /api/
