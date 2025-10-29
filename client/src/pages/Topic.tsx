@@ -99,6 +99,26 @@ export default function Topic() {
         description={info.description}
         tags={[topic, "AI", "Technology", "Tech News"]}
       />
+      <StructuredData
+        type="WebSite"
+        data={{
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            {
+              "@type": "ListItem",
+              position: 1,
+              name: "Home",
+              item: typeof window !== "undefined" ? window.location.origin : "https://techinteldaily.com"
+            },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: info.title,
+              item: typeof window !== "undefined" ? window.location.href : `https://techinteldaily.com/topic/${topic}`
+            }
+          ]
+        }}
+      />
 
       <div className="min-h-screen bg-background">
         <Header

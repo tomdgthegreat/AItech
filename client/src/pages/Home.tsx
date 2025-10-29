@@ -68,8 +68,31 @@ export default function Home() {
         type="WebSite"
         data={{
           name: "Tech Intel Daily",
-          description: "Your automated source for tech and AI news",
-          url: typeof window !== "undefined" ? window.location.origin : "",
+          alternateName: "Tech Intel Daily Newsletter",
+          description: "Your monthly digest of the freshest tech and AI news from 20+ trusted sources",
+          url: typeof window !== "undefined" ? window.location.origin : "https://techinteldaily.com",
+          potentialAction: {
+            "@type": "SearchAction",
+            target: {
+              "@type": "EntryPoint",
+              urlTemplate: typeof window !== "undefined" ? `${window.location.origin}/topic/{topic}` : "https://techinteldaily.com/topic/{topic}"
+            },
+            "query-input": "required name=topic"
+          },
+          publisher: {
+            "@type": "Organization",
+            name: "Tech Intel Daily",
+            url: typeof window !== "undefined" ? window.location.origin : "https://techinteldaily.com",
+            logo: {
+              "@type": "ImageObject",
+              url: typeof window !== "undefined" ? `${window.location.origin}/favicon.png` : "https://techinteldaily.com/favicon.png"
+            }
+          },
+          about: {
+            "@type": "Thing",
+            name: "Technology News and Artificial Intelligence",
+            description: "Latest developments in AI, machine learning, and technology"
+          }
         }}
       />
 

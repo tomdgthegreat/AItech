@@ -51,7 +51,10 @@ export function SEO({
     updateMeta("og:type", type, true);
     updateMeta("og:url", fullCanonicalUrl, true);
     updateMeta("og:image", `${siteUrl}${ogImage}`, true);
+    updateMeta("og:image:width", "1200", true);
+    updateMeta("og:image:height", "630", true);
     updateMeta("og:site_name", "Tech Intel Daily", true);
+    updateMeta("og:locale", "en_US", true);
 
     // Twitter Card tags
     updateMeta("twitter:card", "summary_large_image");
