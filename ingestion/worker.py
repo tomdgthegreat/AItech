@@ -64,23 +64,38 @@ def extract_topics(title: str, summary: str) -> List[str]:
     
     return topics if topics else ["tech"]
 
-def calculate_score(published_at: dt.datetime, authority: float, hn_points: Optional[int] = None) -> float:
-    """Calculate ranking score using the formula from specs"""
-    # Recency decay (w1=0.5)
+def calculate_score(
+    published_at: dt.datetime, 
+    authority: float, 
+    hn_points: Optional[int] = None,
+    ph_votes: Optional[int] = None,
+    github_stars: Optional[int] = None
+) -> float:
+    """
+    Calculate ranking score with enhanced social signals weighting
+    Formula: (0.5 * recency) + (0.2 * authority) + (0.3 * social_signals)
+    """
+    # Recency decay (w1=0.5) - exponential decay over 7 days
     hours_old = (dt.datetime.utcnow() - published_at).total_seconds() / 3600
     recency = max(0, 1 - (hours_old / (24 * 7)))  # Decay over a week
     
     # Source authority (w2=0.2)
     authority_score = authority
     
-    # Social signals (w3=0.2)
+    # Enhanced social signals (w3=0.3) - weighted combination
     social = 0
     if hn_points:
-        social = min(1, hn_points / 500)
+        # HN points normalized to 0-1 scale (500 points = max)
+        social += min(1, hn_points / 500) * 0.5
+    if ph_votes:
+        # Product Hunt votes normalized (200 votes = max)
+        social += min(1, ph_votes / 200) * 0.3
+    if github_stars:
+        # GitHub stars normalized (1000 stars = max)
+        social += min(1, github_stars / 1000) * 0.2
     
-    # Topic boost for AI (w4=0.1) - we'll handle this in the database
-    
-    score = (0.5 * recency) + (0.2 * authority_score) + (0.2 * social)
+    # Final weighted score
+    score = (0.5 * recency) + (0.2 * authority_score) + (0.3 * social)
     return round(score, 4)
 
 def fetch_rss(feed_url: str, source_id: int, authority: float) -> List[Dict]:

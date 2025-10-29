@@ -1,7 +1,8 @@
-import { ExternalLink, TrendingUp } from "lucide-react";
+import { ExternalLink, TrendingUp, Star } from "lucide-react";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import type { ItemWithSource } from "@shared/schema";
+import { SiHackernews, SiProducthunt, SiGithub } from "react-icons/si";
 
 interface ArticleCardProps {
   item: ItemWithSource;
@@ -118,25 +119,44 @@ export function ArticleCard({ item, variant = "standard" }: ArticleCardProps) {
               </div>
             )}
 
-            {/* Social Signals */}
+            {/* Social Signals with Platform Badges */}
             {(item.hnPoints || item.phVotes || item.githubStars) && (
-              <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                {item.hnPoints && (
-                  <div className="flex items-center gap-1" data-testid={`text-hn-points-${item.id}`}>
-                    <TrendingUp className="h-4 w-4" />
-                    <span>{item.hnPoints} HN</span>
-                  </div>
-                )}
-                {item.phVotes && (
-                  <div data-testid={`text-ph-votes-${item.id}`}>
-                    ▲ {item.phVotes} PH
-                  </div>
-                )}
-                {item.githubStars && (
-                  <div data-testid={`text-github-stars-${item.id}`}>
-                    ★ {item.githubStars}
-                  </div>
-                )}
+              <div className="flex items-center gap-3">
+                <span className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
+                  Seen on
+                </span>
+                <div className="flex items-center gap-2">
+                  {item.hnPoints && (
+                    <Badge 
+                      variant="secondary" 
+                      className="gap-1.5 text-xs font-normal"
+                      data-testid={`badge-hn-${item.id}`}
+                    >
+                      <SiHackernews className="h-3 w-3" />
+                      <span>{item.hnPoints}</span>
+                    </Badge>
+                  )}
+                  {item.phVotes && (
+                    <Badge 
+                      variant="secondary" 
+                      className="gap-1.5 text-xs font-normal"
+                      data-testid={`badge-ph-${item.id}`}
+                    >
+                      <SiProducthunt className="h-3 w-3" />
+                      <span>{item.phVotes}</span>
+                    </Badge>
+                  )}
+                  {item.githubStars && (
+                    <Badge 
+                      variant="secondary" 
+                      className="gap-1.5 text-xs font-normal"
+                      data-testid={`badge-github-${item.id}`}
+                    >
+                      <SiGithub className="h-3 w-3" />
+                      <span>{item.githubStars}</span>
+                    </Badge>
+                  )}
+                </div>
               </div>
             )}
           </div>
@@ -268,9 +288,33 @@ export function ArticleCard({ item, variant = "standard" }: ArticleCardProps) {
               </p>
             )}
 
+            {/* Social Signals Badges (Standard variant) */}
+            {(item.hnPoints || item.phVotes || item.githubStars) && (
+              <div className="flex items-center gap-2 mt-2">
+                {item.hnPoints && (
+                  <Badge variant="secondary" className="gap-1 text-xs font-normal" data-testid={`badge-hn-${item.id}`}>
+                    <SiHackernews className="h-3 w-3" />
+                    <span>{item.hnPoints}</span>
+                  </Badge>
+                )}
+                {item.phVotes && (
+                  <Badge variant="secondary" className="gap-1 text-xs font-normal" data-testid={`badge-ph-${item.id}`}>
+                    <SiProducthunt className="h-3 w-3" />
+                    <span>{item.phVotes}</span>
+                  </Badge>
+                )}
+                {item.githubStars && (
+                  <Badge variant="secondary" className="gap-1 text-xs font-normal" data-testid={`badge-github-${item.id}`}>
+                    <SiGithub className="h-3 w-3" />
+                    <span>{item.githubStars}</span>
+                  </Badge>
+                )}
+              </div>
+            )}
+
             {/* Topics */}
             {item.topics && item.topics.length > 0 && (
-              <div className="flex flex-wrap gap-1">
+              <div className="flex flex-wrap gap-1 mt-2">
                 {item.topics.slice(0, 3).map((topic) => (
                   <Badge
                     key={topic}
