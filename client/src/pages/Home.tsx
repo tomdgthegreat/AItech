@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useState, useEffect, useRef } from "react";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Header } from "@/components/Header";
 import { FilterBar } from "@/components/FilterBar";
 import { ArticleCard } from "@/components/ArticleCard";
@@ -13,17 +13,78 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
+import { Loader2 } from "lucide-react";
 import type { ItemWithSource } from "@shared/schema";
+
+const ITEMS_PER_PAGE = 30;
 
 export default function Home() {
   const [activeTopic, setActiveTopic] = useState("all");
   const [activeFilter, setActiveFilter] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
   const { toast } = useToast();
+  const observerTarget = useRef<HTMLDivElement>(null);
 
-  // Fetch items
-  const { data: items = [], isLoading } = useQuery<ItemWithSource[]>({
-    queryKey: ["/api/items", activeTopic, activeFilter],
+  // Fetch items with infinite scroll
+  const {
+    data,
+    isLoading,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteQuery({
+    queryKey: ["/api/items", activeTopic, activeFilter, searchQuery],
+    queryFn: async ({ pageParam = 0 }) => {
+      const params = new URLSearchParams({
+        limit: ITEMS_PER_PAGE.toString(),
+        offset: pageParam.toString(),
+      });
+      if (activeTopic !== "all") params.append("topic", activeTopic);
+      if (activeFilter !== "all") params.append("filter", activeFilter);
+      
+      const response = await fetch(`/api/items?${params}`);
+      if (!response.ok) throw new Error("Failed to fetch items");
+      return response.json() as Promise<ItemWithSource[]>;
+    },
+    getNextPageParam: (lastPage, allPages) => {
+      if (lastPage.length < ITEMS_PER_PAGE) return undefined;
+      return allPages.length * ITEMS_PER_PAGE;
+    },
+    initialPageParam: 0,
   });
+
+  // Flatten pages into single array
+  const allItems = data?.pages.flat() ?? [];
+
+  // Filter items based on search query
+  const items = searchQuery.trim()
+    ? allItems.filter((item) => {
+        const query = searchQuery.toLowerCase();
+        return (
+          item.title.toLowerCase().includes(query) ||
+          item.excerpt?.toLowerCase().includes(query) ||
+          item.summary?.toLowerCase().includes(query)
+        );
+      })
+    : allItems;
+
+  // Infinite scroll observer
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
+          fetchNextPage();
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    if (observerTarget.current) {
+      observer.observe(observerTarget.current);
+    }
+
+    return () => observer.disconnect();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   // Fetch trending items for sidebar
   const { data: trendingItems = [] } = useQuery<ItemWithSource[]>({
@@ -101,6 +162,8 @@ export default function Home() {
         <Header
           activeTopic={activeTopic}
           onTopicChange={setActiveTopic}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
         />
         <FilterBar activeFilter={activeFilter} onFilterChange={setActiveFilter} />
 
@@ -146,18 +209,14 @@ export default function Home() {
                     </div>
                   ))}
 
-                  {/* Load More Button */}
-                  {items.length >= 20 && (
-                    <div className="text-center pt-6">
-                      <Button
-                        variant="outline"
-                        size="lg"
-                        data-testid="button-load-more"
-                      >
-                        Load More Stories
-                      </Button>
-                    </div>
-                  )}
+                  {/* Infinite scroll trigger */}
+                  <div ref={observerTarget} className="py-8">
+                    {isFetchingNextPage && (
+                      <div className="flex justify-center">
+                        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                      </div>
+                    )}
+                  </div>
                 </>
               )}
             </div>

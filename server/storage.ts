@@ -22,11 +22,12 @@ export interface IStorage {
   updateSourceLastSuccess(id: number): Promise<void>;
 
   // Items
-  getItems(limit?: number, topic?: string, timeFilter?: string): Promise<ItemWithSource[]>;
+  getItems(limit?: number, offset?: number, topic?: string, timeFilter?: string): Promise<ItemWithSource[]>;
   getItemByUrl(url: string): Promise<Item | undefined>;
   createItem(item: InsertItem): Promise<Item>;
   getTrendingItems(limit?: number): Promise<ItemWithSource[]>;
-  getItemsByTopic(topic: string, limit?: number): Promise<ItemWithSource[]>;
+  getItemsByTopic(topic: string, limit?: number, offset?: number): Promise<ItemWithSource[]>;
+  searchItems(query: string, limit?: number, offset?: number): Promise<ItemWithSource[]>;
   cleanupOldItems(daysOld: number): Promise<number>;
 
   // Newsletter
@@ -61,7 +62,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Items
-  async getItems(limit = 100, topic?: string, timeFilter?: string): Promise<ItemWithSource[]> {
+  async getItems(limit = 100, offset = 0, topic?: string, timeFilter?: string): Promise<ItemWithSource[]> {
     let query = db
       .select({
         id: items.id,
@@ -115,7 +116,8 @@ export class DatabaseStorage implements IStorage {
 
     const result = await query
       .orderBy(desc(items.score), desc(items.publishedAt))
-      .limit(limit);
+      .limit(limit)
+      .offset(offset);
 
     return result as ItemWithSource[];
   }
@@ -169,7 +171,7 @@ export class DatabaseStorage implements IStorage {
     return result as ItemWithSource[];
   }
 
-  async getItemsByTopic(topic: string, limit = 50): Promise<ItemWithSource[]> {
+  async getItemsByTopic(topic: string, limit = 50, offset = 0): Promise<ItemWithSource[]> {
     const result = await db
       .select({
         id: items.id,
@@ -197,7 +199,45 @@ export class DatabaseStorage implements IStorage {
       .innerJoin(sources, eq(items.sourceId, sources.id))
       .where(sql`${items.topics} @> ARRAY[${topic}]::text[]`)
       .orderBy(desc(items.score), desc(items.publishedAt))
-      .limit(limit);
+      .limit(limit)
+      .offset(offset);
+
+    return result as ItemWithSource[];
+  }
+
+  async searchItems(query: string, limit = 30, offset = 0): Promise<ItemWithSource[]> {
+    // Convert query to tsquery format
+    const tsQuery = query.trim().split(/\s+/).join(' & ');
+    
+    const result = await db
+      .select({
+        id: items.id,
+        sourceId: items.sourceId,
+        urlCanonical: items.urlCanonical,
+        title: items.title,
+        author: items.author,
+        publishedAt: items.publishedAt,
+        excerpt: items.excerpt,
+        fullTextHash: items.fullTextHash,
+        imageUrl: items.imageUrl,
+        topics: items.topics,
+        score: items.score,
+        hnPoints: items.hnPoints,
+        phVotes: items.phVotes,
+        githubStars: items.githubStars,
+        summary: items.summary,
+        bulletPoints: items.bulletPoints,
+        raw: items.raw,
+        createdAt: items.createdAt,
+        sourceName: sources.name,
+        sourceType: sources.type,
+      })
+      .from(items)
+      .innerJoin(sources, eq(items.sourceId, sources.id))
+      .where(sql`search_vector @@ to_tsquery('english', ${tsQuery})`)
+      .orderBy(sql`ts_rank(search_vector, to_tsquery('english', ${tsQuery})) DESC`, desc(items.publishedAt))
+      .limit(limit)
+      .offset(offset);
 
     return result as ItemWithSource[];
   }

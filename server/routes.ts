@@ -14,9 +14,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const topic = req.query.topic as string | undefined;
       const timeFilter = req.query.filter as string | undefined;
-      const limit = req.query.limit ? parseInt(req.query.limit as string) : 100;
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : 30;
+      const offset = req.query.offset ? parseInt(req.query.offset as string) : 0;
 
-      const items = await storage.getItems(limit, topic, timeFilter);
+      const items = await storage.getItems(limit, offset, topic, timeFilter);
       res.json(items);
     } catch (error) {
       console.error("Error fetching items:", error);
@@ -40,12 +41,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/topics/:topic", async (req, res) => {
     try {
       const { topic } = req.params;
-      const limit = req.query.limit ? parseInt(req.query.limit as string) : 50;
-      const items = await storage.getItemsByTopic(topic, limit);
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : 30;
+      const offset = req.query.offset ? parseInt(req.query.offset as string) : 0;
+      const items = await storage.getItemsByTopic(topic, limit, offset);
       res.json(items);
     } catch (error) {
       console.error("Error fetching topic items:", error);
       res.status(500).json({ error: "Failed to fetch topic items" });
+    }
+  });
+
+  // Full-text search
+  app.get("/api/search", async (req, res) => {
+    try {
+      const query = req.query.q as string;
+      if (!query || query.trim().length < 2) {
+        return res.status(400).json({ error: "Query must be at least 2 characters" });
+      }
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : 30;
+      const offset = req.query.offset ? parseInt(req.query.offset as string) : 0;
+      const items = await storage.searchItems(query, limit, offset);
+      res.json(items);
+    } catch (error) {
+      console.error("Error searching items:", error);
+      res.status(500).json({ error: "Failed to search items" });
     }
   });
 
@@ -69,6 +88,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error subscribing to newsletter:", error);
       res.status(400).json({ error: "Failed to subscribe" });
+    }
+  });
+
+  // Preview email digest (HTML)
+  app.get("/api/digest/preview", async (req, res) => {
+    try {
+      const { generateDigest, generateDigestHTML } = await import("./digest");
+      const digest = await generateDigest(10);
+      const html = generateDigestHTML(digest);
+      res.setHeader("Content-Type", "text/html");
+      res.send(html);
+    } catch (error) {
+      console.error("Error generating digest preview:", error);
+      res.status(500).json({ error: "Failed to generate digest" });
     }
   });
 

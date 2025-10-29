@@ -1,4 +1,4 @@
-import { ExternalLink, TrendingUp, Star } from "lucide-react";
+import { ExternalLink, TrendingUp, Star, Calendar } from "lucide-react";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import type { ItemWithSource } from "@shared/schema";
@@ -9,12 +9,28 @@ interface ArticleCardProps {
   variant?: "featured" | "standard" | "compact";
 }
 
+function getTimeAgo(date: Date): string {
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+  const diffDays = Math.floor(diffHours / 24);
+  
+  if (diffHours < 1) return "Just now";
+  if (diffHours < 24) return `${diffHours}h ago`;
+  if (diffDays < 7) return `${diffDays}d ago`;
+  if (diffDays < 30) return `${Math.floor(diffDays / 7)}w ago`;
+  if (diffDays < 365) return `${Math.floor(diffDays / 30)}mo ago`;
+  return `${Math.floor(diffDays / 365)}y ago`;
+}
+
 export function ArticleCard({ item, variant = "standard" }: ArticleCardProps) {
-  const formattedDate = new Date(item.publishedAt).toLocaleDateString("en-US", {
+  const publishDate = new Date(item.publishedAt);
+  const formattedDate = publishDate.toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
   });
+  const timeAgo = getTimeAgo(publishDate);
 
   if (variant === "featured") {
     return (
@@ -61,16 +77,20 @@ export function ArticleCard({ item, variant = "standard" }: ArticleCardProps) {
             </a>
 
             {/* Metadata */}
-            <div className="flex items-center gap-2 text-sm text-muted-foreground mb-3">
-              <span className="font-medium" data-testid={`text-source-${item.id}`}>
+            <div className="flex items-center gap-2 text-sm mb-3">
+              <span className="font-medium text-muted-foreground" data-testid={`text-source-${item.id}`}>
                 {item.sourceName}
               </span>
-              <span>•</span>
-              <span data-testid={`text-date-${item.id}`}>{formattedDate}</span>
+              <span className="text-muted-foreground">•</span>
+              <div className="flex items-center gap-1.5 font-semibold text-foreground" data-testid={`text-date-${item.id}`}>
+                <Calendar className="h-3.5 w-3.5" />
+                <span>{timeAgo}</span>
+                <span className="text-xs text-muted-foreground font-normal">({formattedDate})</span>
+              </div>
               {item.author && (
                 <>
-                  <span>•</span>
-                  <span data-testid={`text-author-${item.id}`}>{item.author}</span>
+                  <span className="text-muted-foreground">•</span>
+                  <span className="text-muted-foreground" data-testid={`text-author-${item.id}`}>{item.author}</span>
                 </>
               )}
             </div>
@@ -254,12 +274,15 @@ export function ArticleCard({ item, variant = "standard" }: ArticleCardProps) {
             </a>
 
             {/* Metadata */}
-            <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
-              <span className="font-medium" data-testid={`text-source-${item.id}`}>
+            <div className="flex items-center gap-2 text-sm mb-2">
+              <span className="font-medium text-muted-foreground" data-testid={`text-source-${item.id}`}>
                 {item.sourceName}
               </span>
-              <span>•</span>
-              <span data-testid={`text-date-${item.id}`}>{formattedDate}</span>
+              <span className="text-muted-foreground">•</span>
+              <div className="flex items-center gap-1.5 font-semibold text-foreground" data-testid={`text-date-${item.id}`}>
+                <Calendar className="h-3.5 w-3.5" />
+                <span>{timeAgo}</span>
+              </div>
             </div>
 
             {/* AI Summary */}

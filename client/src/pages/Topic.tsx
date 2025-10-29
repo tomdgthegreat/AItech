@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useState, useEffect, useRef } from "react";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useRoute } from "wouter";
 import { Header } from "@/components/Header";
 import { FilterBar } from "@/components/FilterBar";
@@ -10,9 +10,11 @@ import { SkeletonCard } from "@/components/SkeletonCard";
 import { EmptyState } from "@/components/EmptyState";
 import { SEO, StructuredData } from "@/components/SEO";
 import { useToast } from "@/hooks/use-toast";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Loader2 } from "lucide-react";
 import { Link } from "wouter";
 import type { ItemWithSource } from "@shared/schema";
+
+const ITEMS_PER_PAGE = 30;
 
 const topicInfo: Record<string, { title: string; description: string }> = {
   ai: {
@@ -53,14 +55,72 @@ export default function Topic() {
   const [, params] = useRoute("/topic/:topic");
   const topic = params?.topic || "ai";
   const [activeFilter, setActiveFilter] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
   const { toast } = useToast();
+  const observerTarget = useRef<HTMLDivElement>(null);
 
   const info = topicInfo[topic] || topicInfo.ai;
 
-  // Fetch topic items
-  const { data: items = [], isLoading } = useQuery<ItemWithSource[]>({
-    queryKey: ["/api/items", topic, activeFilter],
+  // Fetch topic items with infinite scroll
+  const {
+    data,
+    isLoading,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteQuery({
+    queryKey: ["/api/items", topic, activeFilter, searchQuery],
+    queryFn: async ({ pageParam = 0 }) => {
+      const params = new URLSearchParams({
+        limit: ITEMS_PER_PAGE.toString(),
+        offset: pageParam.toString(),
+      });
+      if (topic !== "all") params.append("topic", topic);
+      if (activeFilter !== "all") params.append("filter", activeFilter);
+      
+      const response = await fetch(`/api/items?${params}`);
+      if (!response.ok) throw new Error("Failed to fetch items");
+      return response.json() as Promise<ItemWithSource[]>;
+    },
+    getNextPageParam: (lastPage, allPages) => {
+      if (lastPage.length < ITEMS_PER_PAGE) return undefined;
+      return allPages.length * ITEMS_PER_PAGE;
+    },
+    initialPageParam: 0,
   });
+
+  // Flatten pages into single array
+  const allItems = data?.pages.flat() ?? [];
+
+  // Filter items based on search query
+  const items = searchQuery.trim()
+    ? allItems.filter((item) => {
+        const query = searchQuery.toLowerCase();
+        return (
+          item.title.toLowerCase().includes(query) ||
+          item.excerpt?.toLowerCase().includes(query) ||
+          item.summary?.toLowerCase().includes(query)
+        );
+      })
+    : allItems;
+
+  // Infinite scroll observer
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
+          fetchNextPage();
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    if (observerTarget.current) {
+      observer.observe(observerTarget.current);
+    }
+
+    return () => observer.disconnect();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   // Fetch trending items for sidebar
   const { data: trendingItems = [] } = useQuery<ItemWithSource[]>({
@@ -126,6 +186,8 @@ export default function Topic() {
           onTopicChange={(newTopic) => {
             window.location.href = newTopic === "all" ? "/" : `/topic/${newTopic}`;
           }}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
         />
         <FilterBar activeFilter={activeFilter} onFilterChange={setActiveFilter} />
 
@@ -164,9 +226,20 @@ export default function Topic() {
                   message="Check back soon for the latest updates"
                 />
               ) : (
-                items.map((item) => (
-                  <ArticleCard key={item.id} item={item} variant="standard" />
-                ))
+                <>
+                  {items.map((item) => (
+                    <ArticleCard key={item.id} item={item} variant="standard" />
+                  ))}
+
+                  {/* Infinite scroll trigger */}
+                  <div ref={observerTarget} className="py-8">
+                    {isFetchingNextPage && (
+                      <div className="flex justify-center">
+                        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                      </div>
+                    )}
+                  </div>
+                </>
               )}
             </div>
 
