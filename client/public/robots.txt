@@ -1,0 +1,6 @@
+# TechPulse - Tech & AI News Aggregator
+User-agent: *
+Allow: /
+Disallow: /api/
+
+# Sitemap - will be dynamically accessible at /sitemap.xml
