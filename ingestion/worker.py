@@ -289,7 +289,7 @@ def fetch_arxiv(source_id: int, authority: float, search: str = "cat:cs.AI OR ca
             try:
                 title = entry.findtext("a:title", default="", namespaces=ns).strip()
                 link = [l.get("href") for l in entry.findall("a:link", ns) if l.get("rel") == "alternate"]
-                url = canonicalize_url(link[0]) if link else ""
+                url = canonicalize_url(link[0]) if link and link[0] else ""
                 summary_text = entry.findtext("a:summary", default="", namespaces=ns).strip()
                 summary = extract_summary(summary_text)
                 author_elem = entry.find("a:author/a:name", ns)
