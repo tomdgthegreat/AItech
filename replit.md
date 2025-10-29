@@ -36,9 +36,10 @@ The application uses a full-stack TypeScript monorepo with three main layers:
 - `GET /api/items` - List articles with optional topic and time filtering
 - `GET /api/items/trending` - Trending articles based on scoring algorithm
 - `GET /api/topics/:topic` - Articles filtered by specific topic
-- `POST /api/newsletter/subscribe` - Newsletter subscription
+- `POST /api/newsletter/subscribe` - Newsletter subscription (legacy - Beehiiv used for production)
 - `GET /sitemap.xml` - Dynamic sitemap generation
 - `GET /robots.txt` - SEO robot directives
+- `GET /ads.txt` - Google AdSense publisher verification
 
 **Content Ingestion Worker**: Python-based worker (`ingestion/worker.py`) runs on a cron schedule (every 2 hours via `server/cron-worker.ts`). Fetches from RSS feeds and APIs, performs deduplication, topic extraction, and scoring.
 
@@ -112,5 +113,11 @@ The application uses a full-stack TypeScript monorepo with three main layers:
 - ✅ Optimized crawl delays (0.5s for Google, 1s for AI crawlers)
 - ✅ Clean, semantic HTML structure
 - ✅ Rich content excerpts with proper formatting
+
+**Monetization**:
+- Google AdSense fully integrated (Publisher ID: ca-pub-7040732287070032)
+- ads.txt configured for AdSense verification
+- Ad placements ready: top banner, in-feed ads (every 5 articles), sidebar ads
+- Beehiiv newsletter integration for monthly digest (replaces custom subscription system)
 
 **Monitoring & Observability**: Console logging for ingestion worker with timestamps. Health checks via cron job success/failure logging. Frontend errors handled via Vite error overlay in development.

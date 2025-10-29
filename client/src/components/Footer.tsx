@@ -2,7 +2,12 @@ import { Link } from "wouter";
 import { Github, Twitter, Linkedin, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { BeehiivInlineForm } from "@/components/BeehiivEmbed";
 import { useState } from "react";
+
+// TODO: Add your Beehiiv embed code here
+// Get it from: Beehiiv Dashboard → Audience → Subscribe Forms → Create Form → Copy Embed Code
+const BEEHIIV_EMBED_CODE = "";
 
 interface FooterProps {
   onNewsletterSubmit?: (email: string) => void;
@@ -148,38 +153,20 @@ export function Footer({ onNewsletterSubmit }: FooterProps) {
             </ul>
           </div>
 
-          {/* Newsletter */}
+          {/* Newsletter - Beehiiv */}
           <div>
-            <h3 className="font-bold text-sm mb-4 uppercase tracking-wide">Newsletter</h3>
+            <h3 className="font-bold text-sm mb-4 uppercase tracking-wide">Monthly Newsletter</h3>
             <p className="text-sm text-muted-foreground mb-4">
-              Subscribe to get daily tech & AI news in your inbox
+              Get the best tech & AI stories delivered monthly
             </p>
-            <form onSubmit={handleSubmit} className="space-y-2">
-              <Input
-                type="email"
-                placeholder="your@email.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                data-testid="input-footer-newsletter"
-              />
-              <Button
-                type="submit"
-                className="w-full"
-                size="sm"
-                data-testid="button-footer-subscribe"
-              >
-                <Mail className="h-4 w-4 mr-2" />
-                Subscribe
-              </Button>
-            </form>
+            <BeehiivInlineForm embedCode={BEEHIIV_EMBED_CODE} />
           </div>
         </div>
 
         {/* Bottom Bar */}
         <div className="mt-12 pt-8 border-t">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-muted-foreground">
-            <p>© 2025 TechPulse. All rights reserved.</p>
+            <p>© 2025 Tech Intel Daily. All rights reserved.</p>
             <div className="flex gap-6">
               <a
                 href="/privacy"

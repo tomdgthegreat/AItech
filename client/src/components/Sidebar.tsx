@@ -4,9 +4,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
+import { BeehiivInlineForm } from "@/components/BeehiivEmbed";
 import { TrendingUp } from "lucide-react";
 import type { ItemWithSource } from "@shared/schema";
 import { ArticleCard } from "./ArticleCard";
+
+// TODO: Add your Beehiiv embed code here
+// Get it from: Beehiiv Dashboard → Audience → Subscribe Forms → Create Form → Copy Embed Code
+const BEEHIIV_EMBED_CODE = "";
 
 interface SidebarProps {
   trendingItems?: ItemWithSource[];
@@ -101,32 +106,16 @@ export function Sidebar({ trendingItems = [], onNewsletterSubmit }: SidebarProps
         </CardContent>
       </Card>
 
-      {/* Newsletter Signup */}
+      {/* Newsletter Signup - Beehiiv */}
       <Card className="sticky top-20">
         <CardHeader>
-          <CardTitle className="text-base font-bold">Daily AI Digest</CardTitle>
+          <CardTitle className="text-base font-bold">Monthly Tech Digest</CardTitle>
           <p className="text-sm text-muted-foreground">
-            Get the top AI stories delivered to your inbox every morning
+            Get the best tech and AI stories delivered monthly
           </p>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleNewsletterSubmit} className="space-y-2">
-            <Input
-              type="email"
-              placeholder="your@email.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              data-testid="input-newsletter-email"
-            />
-            <Button
-              type="submit"
-              className="w-full"
-              data-testid="button-subscribe"
-            >
-              Subscribe
-            </Button>
-          </form>
+          <BeehiivInlineForm embedCode={BEEHIIV_EMBED_CODE} />
         </CardContent>
       </Card>
 
