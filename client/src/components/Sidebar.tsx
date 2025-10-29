@@ -9,7 +9,7 @@ import { TrendingUp } from "lucide-react";
 import type { ItemWithSource } from "@shared/schema";
 import { ArticleCard } from "./ArticleCard";
 
-const BEEHIIV_EMBED_CODE = `<script async src="https://subscribe-forms.beehiiv.com/embed.js"></script><iframe src="https://subscribe-forms.beehiiv.com/b86c24f2-26bc-42e1-9fa1-f0f686ce81f8" class="beehiiv-embed" data-test-id="beehiiv-embed" frameborder="0" scrolling="no" style="width: 100%; height: 403px; margin: 0; border-radius: 0px 0px 0px 0px !important; background-color: transparent; box-shadow: 0 0 #0000; max-width: 100%;"></iframe>`;
+const BEEHIIV_EMBED_CODE = `<script async src="https://subscribe-forms.beehiiv.com/embed.js"></script><iframe src="https://subscribe-forms.beehiiv.com/24b6eebc-4b56-47ac-ba9d-99e93b877e8d" class="beehiiv-embed" data-test-id="beehiiv-embed" frameborder="0" scrolling="no" style="width: 100%; height: 553px; margin: 0; border-radius: 0px 0px 0px 0px !important; background-color: transparent; box-shadow: 0 0 #0000; max-width: 100%;"></iframe>`;
 
 interface SidebarProps {
   trendingItems?: ItemWithSource[];
