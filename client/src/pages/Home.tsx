@@ -8,6 +8,7 @@ import { Footer } from "@/components/Footer";
 import { SkeletonCard } from "@/components/SkeletonCard";
 import { EmptyState } from "@/components/EmptyState";
 import { SEO, StructuredData } from "@/components/SEO";
+import { AdSense, AdPlaceholder } from "@/components/AdSense";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -108,12 +109,9 @@ export default function Home() {
 
         {/* Top Banner Ad */}
         <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 mt-6">
-          <Card className="border-2">
-            <CardContent className="p-4 text-center">
-              <Badge variant="outline" className="mb-2">Advertisement</Badge>
-              <p className="text-sm text-muted-foreground">Top banner ad space</p>
-            </CardContent>
-          </Card>
+          {/* Replace 'YOUR_AD_SLOT_ID' with your actual AdSense ad slot ID */}
+          {/* Example: <AdSense slot="1234567890" format="horizontal" /> */}
+          <AdPlaceholder label="Top Banner Ad" className="min-h-24" />
         </div>
 
         <main className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 py-8">
@@ -143,12 +141,10 @@ export default function Home() {
                       
                       {/* In-feed ad every 5 articles */}
                       {(index + 2) % 5 === 0 && (
-                        <Card className="border-2 my-6">
-                          <CardContent className="p-4 text-center min-h-32 flex flex-col items-center justify-center">
-                            <Badge variant="outline" className="mb-2">Sponsored</Badge>
-                            <p className="text-sm text-muted-foreground">In-feed advertisement</p>
-                          </CardContent>
-                        </Card>
+                        <div className="my-6">
+                          {/* Replace with: <AdSense slot="YOUR_IN_FEED_AD_SLOT_ID" format="fluid" /> */}
+                          <AdPlaceholder label="In-Feed Ad" className="min-h-32" />
+                        </div>
                       )}
                     </div>
                   ))}

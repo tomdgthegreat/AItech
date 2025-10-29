@@ -77,6 +77,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ status: "ok", timestamp: new Date().toISOString() });
   });
 
+  // Serve ads.txt for Google AdSense
+  app.get("/ads.txt", (req, res) => {
+    const adsTxt = `google.com, pub-7040732287070032, DIRECT, f08c47fec0942fa0`;
+    res.header("Content-Type", "text/plain");
+    res.send(adsTxt);
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;
