@@ -1,0 +1,92 @@
+# TechPulse - Tech & AI News Aggregator
+
+## Overview
+
+TechPulse is an automated news aggregation platform focused on technology and AI content. The application collects, processes, ranks, and displays articles from 20+ trusted sources including official AI company blogs, tech media outlets, research papers, and community platforms. Content is ingested every 2 hours via RSS feeds and public APIs, processed with deduplication and topic classification, then ranked using a weighted scoring algorithm. The frontend provides a clean, content-first reading experience with topic filtering, trending stories, and SEO optimization.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Monorepo Structure
+The application uses a full-stack TypeScript monorepo with three main layers:
+- **Client**: React SPA built with Vite, using shadcn/ui components and Tailwind CSS
+- **Server**: Express.js API with TypeScript
+- **Shared**: Common schema definitions and types used across client and server
+
+### Frontend Architecture
+
+**Framework & Build Tool**: React 18+ with Vite for development and production builds. Single-page application using wouter for client-side routing.
+
+**UI Component System**: shadcn/ui components built on Radix UI primitives, providing accessible, composable components. The design follows a system-based approach inspired by Linear's minimalism and Hacker News's content-first efficiency.
+
+**Styling**: Tailwind CSS with a custom design system defined in `tailwind.config.ts`. Uses CSS custom properties for theming with light/dark mode support. Typography is Inter for body text and JetBrains Mono for code.
+
+**State Management**: TanStack Query (React Query) for server state management, with queries organized by API endpoints. No global state library—component state handled with React hooks.
+
+**Routing Strategy**: File-based conceptual routing with wouter. Main routes are `/` (home), `/topic/:topic` (topic pages). 404 handling via catch-all route.
+
+### Backend Architecture
+
+**API Server**: Express.js application serving RESTful endpoints at `/api/*`. The server also handles SSR of the Vite app in development and serves static files in production.
+
+**API Endpoints**:
+- `GET /api/items` - List articles with optional topic and time filtering
+- `GET /api/items/trending` - Trending articles based on scoring algorithm
+- `GET /api/topics/:topic` - Articles filtered by specific topic
+- `POST /api/newsletter/subscribe` - Newsletter subscription
+- `GET /sitemap.xml` - Dynamic sitemap generation
+- `GET /robots.txt` - SEO robot directives
+
+**Content Ingestion Worker**: Python-based worker (`ingestion/worker.py`) runs on a cron schedule (every 2 hours via `server/cron-worker.ts`). Fetches from RSS feeds and APIs, performs deduplication, topic extraction, and scoring.
+
+**Ranking Algorithm**: Multi-factor scoring system combining:
+- Recency decay (50% weight)
+- Source authority (20% weight)
+- Social signals like HN points, Product Hunt votes (20% weight)
+- Topic relevance boost (10% weight)
+- Deduplication penalty (40% reduction)
+
+**Deduplication Strategy**: URL canonicalization (removing UTM parameters) combined with SHA256 content hashing to prevent duplicate articles.
+
+### Data Storage
+
+**Database**: PostgreSQL (via Neon serverless) using Drizzle ORM for type-safe queries and migrations.
+
+**Schema Design**:
+- `sources` - Content sources (RSS feeds, APIs) with authority scores
+- `items` - News articles with canonical URLs, topics array, scoring metadata
+- `newsletter_subscriptions` - Email subscribers
+
+**Connection Pooling**: Neon serverless with WebSocket support for edge deployments.
+
+**ORM Choice Rationale**: Drizzle chosen over Prisma for better TypeScript inference, smaller bundle size, and SQL-like API. Schema-first approach with `drizzle-zod` for runtime validation.
+
+### External Dependencies
+
+**Third-Party Services**:
+- **Neon Database**: Serverless PostgreSQL hosting
+- **Vite Plugins**: Replit-specific development tools (runtime error overlay, cartographer, dev banner)
+- **Content Sources**: 20+ RSS feeds and APIs from OpenAI, Google AI, Meta AI, TechCrunch, The Verge, Ars Technica, Hacker News, arXiv, Reddit, etc.
+
+**Python Dependencies** (for ingestion worker):
+- `feedparser` - RSS/Atom feed parsing
+- `httpx` - Async HTTP client
+- `psycopg2` - PostgreSQL adapter
+- Content extraction libraries (readability-lxml, trafilatura, newspaper3k)
+- NLP tools for topic extraction (spaCy, scikit-learn)
+
+**Build & Deployment**:
+- Production build uses `vite build` for frontend and `esbuild` for server bundling
+- Expected deployment platform: Replit with automated cron jobs
+- CDN: Handled by deployment platform (Vercel/Replit)
+
+**SEO & Discovery**:
+- Dynamic sitemap generation with priority based on article recency
+- Robots.txt configured to allow crawling except `/api/*`
+- Open Graph meta tags for social sharing
+- Structured data (not yet implemented but prepared in components)
+
+**Monitoring & Observability**: Console logging for ingestion worker with timestamps. Health checks via cron job success/failure logging. Frontend errors handled via Vite error overlay in development.
