@@ -2,7 +2,7 @@ import { ExternalLink, TrendingUp, Star } from "lucide-react";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import type { ItemWithSource } from "@shared/schema";
-import { SiHackernews, SiProducthunt, SiGithub } from "react-icons/si";
+import { SiYcombinator, SiProducthunt, SiGithub } from "react-icons/si";
 
 interface ArticleCardProps {
   item: ItemWithSource;
@@ -132,7 +132,7 @@ export function ArticleCard({ item, variant = "standard" }: ArticleCardProps) {
                       className="gap-1.5 text-xs font-normal"
                       data-testid={`badge-hn-${item.id}`}
                     >
-                      <SiHackernews className="h-3 w-3" />
+                      <SiYcombinator className="h-3 w-3" />
                       <span>{item.hnPoints}</span>
                     </Badge>
                   )}
@@ -293,7 +293,7 @@ export function ArticleCard({ item, variant = "standard" }: ArticleCardProps) {
               <div className="flex items-center gap-2 mt-2">
                 {item.hnPoints && (
                   <Badge variant="secondary" className="gap-1 text-xs font-normal" data-testid={`badge-hn-${item.id}`}>
-                    <SiHackernews className="h-3 w-3" />
+                    <SiYcombinator className="h-3 w-3" />
                     <span>{item.hnPoints}</span>
                   </Badge>
                 )}
