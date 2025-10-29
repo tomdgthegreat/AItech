@@ -101,9 +101,6 @@ export default function Home() {
         <Header
           activeTopic={activeTopic}
           onTopicChange={setActiveTopic}
-          onNewsletterClick={() => {
-            document.getElementById("newsletter-sidebar")?.scrollIntoView({ behavior: "smooth" });
-          }}
         />
         <FilterBar activeFilter={activeFilter} onFilterChange={setActiveFilter} />
 

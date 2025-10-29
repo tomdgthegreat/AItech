@@ -17,10 +17,9 @@ const topics = [
 interface HeaderProps {
   activeTopic?: string;
   onTopicChange?: (topic: string) => void;
-  onNewsletterClick?: () => void;
 }
 
-export function Header({ activeTopic = "all", onTopicChange, onNewsletterClick }: HeaderProps) {
+export function Header({ activeTopic = "all", onTopicChange }: HeaderProps) {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
@@ -67,11 +66,13 @@ export function Header({ activeTopic = "all", onTopicChange, onNewsletterClick }
               size="icon"
               variant="ghost"
               data-testid="button-newsletter"
-              onClick={onNewsletterClick}
+              asChild
               className="hover-elevate"
             >
-              <Mail className="h-5 w-5" />
-              <span className="sr-only">Subscribe to newsletter</span>
+              <Link href="/newsletter">
+                <Mail className="h-5 w-5" />
+                <span className="sr-only">Subscribe to newsletter</span>
+              </Link>
             </Button>
           </div>
         </div>

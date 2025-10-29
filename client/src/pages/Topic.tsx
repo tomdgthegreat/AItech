@@ -126,9 +126,6 @@ export default function Topic() {
           onTopicChange={(newTopic) => {
             window.location.href = newTopic === "all" ? "/" : `/topic/${newTopic}`;
           }}
-          onNewsletterClick={() => {
-            document.getElementById("newsletter-sidebar")?.scrollIntoView({ behavior: "smooth" });
-          }}
         />
         <FilterBar activeFilter={activeFilter} onFilterChange={setActiveFilter} />
 
