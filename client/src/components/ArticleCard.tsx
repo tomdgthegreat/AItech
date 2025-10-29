@@ -74,8 +74,29 @@ export function ArticleCard({ item, variant = "standard" }: ArticleCardProps) {
               )}
             </div>
 
-            {/* Excerpt */}
-            {item.excerpt && (
+            {/* AI Summary */}
+            {item.summary && (
+              <div className="mb-4">
+                <p className="text-base leading-relaxed text-foreground/90 line-clamp-3">
+                  {item.summary}
+                </p>
+              </div>
+            )}
+
+            {/* Bullet Points */}
+            {item.bulletPoints && item.bulletPoints.length > 0 && (
+              <ul className="space-y-1 mb-4 text-sm text-foreground/80">
+                {item.bulletPoints.slice(0, 3).map((point, idx) => (
+                  <li key={idx} className="flex items-start gap-2">
+                    <span className="text-primary mt-1">•</span>
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {/* Fallback to Excerpt if no summary */}
+            {!item.summary && item.excerpt && (
               <p className="text-base leading-relaxed text-foreground/90 line-clamp-3 mb-4">
                 {item.excerpt}
               </p>
@@ -160,6 +181,12 @@ export function ArticleCard({ item, variant = "standard" }: ArticleCardProps) {
           >
             <h3 className="text-base font-medium line-clamp-1 mb-1">{item.title}</h3>
           </a>
+          {/* AI Summary with fallback to Excerpt (compact) */}
+          {(item.summary || item.excerpt) && (
+            <p className="text-xs text-foreground/80 line-clamp-1 mb-1">
+              {item.summary || item.excerpt}
+            </p>
+          )}
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <span data-testid={`text-source-${item.id}`}>{item.sourceName}</span>
             {item.hnPoints && (
@@ -215,8 +242,27 @@ export function ArticleCard({ item, variant = "standard" }: ArticleCardProps) {
               <span data-testid={`text-date-${item.id}`}>{formattedDate}</span>
             </div>
 
-            {/* Excerpt */}
-            {item.excerpt && (
+            {/* AI Summary */}
+            {item.summary && (
+              <p className="text-sm text-foreground/90 line-clamp-2 mb-2">
+                {item.summary}
+              </p>
+            )}
+
+            {/* Bullet Points (Standard variant shows first 2) */}
+            {item.bulletPoints && item.bulletPoints.length > 0 && (
+              <ul className="space-y-1 mb-2 text-xs text-foreground/80">
+                {item.bulletPoints.slice(0, 2).map((point, idx) => (
+                  <li key={idx} className="flex items-start gap-1.5">
+                    <span className="text-primary mt-0.5">•</span>
+                    <span className="line-clamp-1">{point}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {/* Fallback to Excerpt if no summary */}
+            {!item.summary && item.excerpt && (
               <p className="text-sm text-foreground/80 line-clamp-2 mb-2">
                 {item.excerpt}
               </p>

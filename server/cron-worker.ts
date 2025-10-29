@@ -1,6 +1,7 @@
 import cron from "node-cron";
 import { spawn } from "child_process";
 import path from "path";
+import { setupSummarizationCron } from "./cron-summarizer";
 
 function runIngestion() {
   return new Promise((resolve, reject) => {
@@ -64,9 +65,13 @@ export function startCronJobs() {
     }
   });
   
+  // Setup AI summarization cron
+  setupSummarizationCron();
+  
   console.log("✓ Cron jobs scheduled:");
   console.log("  - Ingestion: Every 2 hours");
   console.log("  - Cleanup: Daily at 3 AM");
+  console.log("  - Summarization: Hourly");
   
   // Run initial ingestion immediately
   console.log("\nRunning initial ingestion...");

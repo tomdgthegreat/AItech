@@ -31,6 +31,8 @@ export const items = pgTable("items", {
   hnPoints: integer("hn_points"),
   phVotes: integer("ph_votes"),
   githubStars: integer("github_stars"),
+  summary: text("summary"),
+  bulletPoints: text("bullet_points").array(),
   raw: jsonb("raw"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
