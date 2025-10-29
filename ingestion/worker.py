@@ -43,19 +43,80 @@ def extract_summary(text: str, max_words: int = 60) -> str:
     return summary + ("…" if len(words) > max_words else "")
 
 def extract_topics(title: str, summary: str) -> List[str]:
-    """Simple keyword-based topic extraction"""
+    """Enhanced keyword-based topic extraction with comprehensive coverage"""
     text = f"{title} {summary}".lower()
     topics = []
     
     topic_keywords = {
-        "ai": ["artificial intelligence", "ai", "machine learning", "ml", "neural"],
-        "llms": ["gpt", "llm", "language model", "chatgpt", "claude", "gemini"],
-        "research": ["paper", "research", "arxiv", "study", "findings"],
-        "hardware": ["gpu", "nvidia", "amd", "chip", "processor", "tpu"],
-        "policy": ["regulation", "policy", "law", "government", "compliance"],
-        "startups": ["startup", "funding", "venture", "series", "seed"],
-        "robotics": ["robot", "robotics", "autonomous", "automation"],
-        "chips": ["semiconductor", "chip", "silicon", "fabrication"],
+        "ai": [
+            "artificial intelligence", "ai", "machine learning", "ml", "neural", 
+            "deep learning", "transformer", "diffusion", "generative", "model training",
+            "inference", "llm", "gpt", "openai", "anthropic", "deepmind", "google ai",
+            "meta ai", "hugging face", "pytorch", "tensorflow", "keras", "scikit",
+            "computer vision", "nlp", "natural language", "cv", "image generation",
+            "stable diffusion", "midjourney", "dall-e", "embedding", "vector",
+            "rag", "retrieval augmented", "fine-tuning", "prompt engineering",
+            "agent", "multimodal", "vision language", "foundation model"
+        ],
+        "llms": [
+            "gpt", "llm", "language model", "chatgpt", "claude", "gemini", "bard",
+            "copilot", "llama", "mistral", "mixtral", "phi", "palm", "bert", "t5",
+            "chat", "chatbot", "conversational ai", "dialogue", "instruction tuning",
+            "rlhf", "alignment", "constitutional ai", "anthropic", "openai api",
+            "gpt-4", "gpt-3", "davinci", "turbo", "tokens", "context window",
+            "prompt", "few-shot", "zero-shot", "in-context learning", "chain of thought"
+        ],
+        "research": [
+            "paper", "research", "arxiv", "study", "findings", "publication", "journal",
+            "conference", "neurips", "icml", "iclr", "cvpr", "acl", "emnlp", "aaai",
+            "nature", "science", "ieee", "acm", "preprint", "peer review", "citation",
+            "methodology", "experiment", "benchmark", "dataset", "evaluation",
+            "sota", "state-of-the-art", "breakthrough", "novel approach", "empirical",
+            "theoretical", "analysis", "survey", "meta-analysis", "reproducibility"
+        ],
+        "hardware": [
+            "gpu", "nvidia", "amd", "intel", "chip", "processor", "tpu", "cpu",
+            "tensor core", "cuda", "rocm", "a100", "h100", "v100", "rtx", "geforce",
+            "radeon", "xeon", "epyc", "threadripper", "apple silicon", "m1", "m2", "m3",
+            "arm", "risc-v", "fpga", "asic", "accelerator", "inference hardware",
+            "training hardware", "data center", "cloud computing", "edge computing",
+            "performance", "benchmark", "compute", "vram", "memory bandwidth", "pcie"
+        ],
+        "policy": [
+            "regulation", "policy", "law", "government", "compliance", "gdpr", "ccpa",
+            "privacy", "data protection", "legislation", "congress", "senate", "eu",
+            "european union", "ai act", "executive order", "whitehouse", "fcc", "ftc",
+            "antitrust", "monopoly", "ethics", "safety", "alignment", "risk",
+            "copyright", "intellectual property", "lawsuit", "legal", "court",
+            "regulation", "regulatory", "governance", "framework", "standards",
+            "certification", "audit", "transparency", "accountability", "bias"
+        ],
+        "startups": [
+            "startup", "funding", "venture", "series a", "series b", "series c", "seed",
+            "pre-seed", "investment", "valuation", "unicorn", "vc", "venture capital",
+            "y combinator", "yc", "techstars", "accelerator", "incubator", "founder",
+            "co-founder", "raise", "raised", "million", "billion", "acquisition",
+            "acquired", "merger", "exit", "ipo", "launch", "launched", "stealth",
+            "pivot", "growth", "scaling", "bootstrapped", "angel investor", "round",
+            "fundraising", "cap table", "equity", "dilution", "burn rate", "runway"
+        ],
+        "robotics": [
+            "robot", "robotics", "autonomous", "automation", "drone", "uav",
+            "self-driving", "autonomous vehicle", "av", "waymo", "tesla autopilot",
+            "lidar", "sensor", "actuator", "manipulator", "gripper", "humanoid",
+            "quadruped", "boston dynamics", "spot", "atlas", "industrial robot",
+            "collaborative robot", "cobot", "warehouse automation", "logistics",
+            "pick and place", "navigation", "slam", "path planning", "ros",
+            "robot operating system", "perception", "control system", "servo"
+        ],
+        "chips": [
+            "semiconductor", "chip", "silicon", "fabrication", "fab", "tsmc", "samsung",
+            "intel foundry", "globalfoundries", "umc", "smic", "3nm", "5nm", "7nm",
+            "10nm", "14nm", "process node", "euv", "lithography", "wafer", "die",
+            "yield", "packaging", "chiplet", "heterogeneous", "soc", "system on chip",
+            "asml", "applied materials", "lam research", "kla", "chip shortage",
+            "supply chain", "chip design", "eda", "cadence", "synopsys", "tsn"
+        ],
     }
     
     for topic, keywords in topic_keywords.items():
