@@ -1,0 +1,239 @@
+1) Strategy (use feeds/APIs first, scrape only when needed)
+Primary ingestion: official RSS feeds + public APIs (OpenAI/DeepMind/Google/Meta/Hugging Face blogs; TechCrunch, The Verge, Ars; HN Algolia API; arXiv; GitHub Trending; Product Hunt API, etc.).
+Secondary ingestion (only if no API/RSS): polite scraping (respect robots.txt, set a descriptive UA, throttle, cache HTML, extract canonical URL, attribute and link back, store short excerpts only).
+Why: more reliable, fewer bans, simpler compliance.
+2) Minimal architecture (MVP)
+Ingestion worker: Python on a cron (GitHub Actions / Replit cron / Cloudflare Cron Triggers).
+Queue & store: Postgres (Supabase) + Redis (optional) for de-dup + rate control.
+Processing:
+Clean + extract (title, author, date, canonical URL, summary/excerpt, image).
+De-dup: normalize URL + text similarity (MinHash/SimHash).
+Tagging: keyword + entity extraction; map to topics (AI, LLMs, chips, robotics, security, policy).
+Summaries: short abstract (LLM or classic TextRank) + key bullets.
+Embeddings (optional): for “related stories” and clustering.
+Frontend: Next.js (Vercel) for blazing static pages + ISR (revalidate hourly).
+Search: Postgres full-text now; add Meilisearch/OpenSearch later.
+CDN: Vercel CDN out-of-the-box.
+3) Suggested stack
+Ingestion: Python 3.11, feedparser, httpx, readability-lxml, trafilatura, newspaper3k (fallback), datasketch (MinHash) or simhash.
+Processing: spacy (NER), scikit-learn (tf-idf), optional OpenAI/Anthropic for abstractive summaries.
+DB: Supabase (Postgres) + pgvector (if embeddings).
+Frontend: Next.js 14/15 (App Router), Tailwind, shadcn/ui.
+Scheduling: GitHub Actions or Cloudflare Workers Cron.
+Monitoring: Sentry (frontend), health-pings from Actions; basic Slack/Discord webhook for failures.
+4) Data model (Postgres)
+sources
+id (pk), name, type (rss|api|scrape), url, enabled, last_success_at
+items
+id (pk), source_id (fk), url_canonical (unique index), title, author, published_at, excerpt, full_text_hash, image_url, topics (text[]), score (float), raw (jsonb), created_at
+embeddings (optional)
+item_id (fk), vector (pgvector)
+signals (optional)
+item_id (fk), hn_points, ph_votes, github_stars, x_shares, updated_at
+5) Ranking formula (simple & effective)
+score = w1*recency_decay(published_at) 
+      + w2*source_authority 
+      + w3*social_signal_norm 
+      + w4*topic_boost("AI") 
+      - w5*dup_penalty
+Start with w1=0.5, w2=0.2, w3=0.2, w4=0.1, w5=0.4, tune from click-through.
+6) High-value sources to start (all have APIs/RSS)
+Tech/AI official: OpenAI, Google AI Blog, DeepMind, Meta AI, Anthropic, NVIDIA, Microsoft Research, Hugging Face, Stability AI, Cohere, Mistral
+Media: TechCrunch, The Verge, Ars Technica, MIT Tech Review, IEEE Spectrum, Wired (RSS varies)
+Communities: Hacker News (Algolia API), Product Hunt API, r/MachineLearning (RSS), r/LocalLLaMA (RSS)
+Research: arXiv (cs.AI, cs.LG, cs.CL, stat.ML), Semantic Scholar API
+Code: GitHub Trending (scrape carefully), Papers with Code (API)
+7) MVP ingestion flow (pseudo)
+1. Pull feeds/APIs → list of candidates.
+2. For each:
+Normalize URL (strip UTM, resolve redirects), compute url_hash.
+If url_hash exists → skip (dup).
+If HTML: extract canonical, title, author, date, first image; run readability for excerpt.
+Compute content hash + MinHash against last 10k items → drop near-dups.
+Auto-tag (regex + spaCy entities → map to controlled topics).
+Summarize (fallback to first paragraph if LLM unavailable).
+Insert → items.
+3. Recompute score; pre-render top N home/section pages.
+8) Compliance & ethics (important)
+robots.txt: check before scraping. If blocked → do not crawl.
+Attribution: always link with source name; show headline + short excerpt, never full text.
+Fair use: minimal text, transform via summary, host only thumbnails.
+DMCA: publish a takedown email + agent contact.
+Caching: cache HTML for 24h max for processing only; don’t republish.
+Rate limits: backoff + retries with jitter.
+9) Deployment quick-start (Replit + Vercel + Supabase)
+DB: create Supabase project; enable pgvector.
+Secrets: store DB URL, any API keys.
+Ingestion worker: Replit project (or small VPS). Add a Makefile target ingest.
+Cron: GitHub Actions schedule (on: schedule: cron: '0 */2 * * *') to run the worker (or Cloudflare Cron → call a webhook on the worker).
+Frontend: Next.js on Vercel; ISR revalidate: 3600. Edge runtime for fast API routes.
+
+Starter code you can paste today
+Python: basic RSS + HN Algolia + arXiv, with de-dup & summary stubs
+# ingest.py
+import os, time, hashlib, datetime as dt
+import feedparser, httpx, psycopg2
+from dataclasses import dataclass
+from urllib.parse import urlsplit, urlunsplit
+
+PG = psycopg2.connect(os.environ["DATABASE_URL"])
+PG.autocommit = True
+
+def canon(url: str) -> str:
+    u = urlsplit(url)
+    # strip utm & fragments
+    base = u._replace(query="&".join([q for q in u.query.split("&") if not q.lower().startswith("utm_")]),
+                      fragment="")
+    return urlunsplit(base)
+
+def upsert_item(cur, item):
+    cur.execute("""insert into items
+    (source_id, url_canonical, title, author, published_at, excerpt, full_text_hash, image_url, topics, score, raw)
+    values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+    on conflict (url_canonical) do nothing""",
+    (item.source_id, item.url, item.title, item.author, item.published_at, item.excerpt,
+     item.content_hash, item.image_url, item.topics, item.score, item.raw))
+
+def summarize(text: str) -> str:
+    # very simple fallback summary (first 40–60 words)
+    words = text.split()
+    return " ".join(words[:60]) + ("…" if len(words) > 60 else "")
+
+def content_hash(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8", errors="ignore")).hexdigest()
+
+def fetch_rss(feed_url, source_id):
+    feed = feedparser.parse(feed_url)
+    out = []
+    for e in feed.entries:
+        url = canon(e.link)
+        title = e.title
+        author = getattr(e, "author", None)
+        published = getattr(e, "published_parsed", None)
+        published_at = dt.datetime.fromtimestamp(time.mktime(published)) if published else dt.datetime.utcnow()
+        summary = summarize(getattr(e, "summary", "") or getattr(e, "description", ""))
+        img = None
+        out.append(dict(source_id=source_id, url=url, title=title, author=author,
+                        published_at=published_at, excerpt=summary, image_url=img,
+                        topics=["AI"] if "AI" in title.upper() else [],
+                        content_hash=content_hash(title + summary), raw=e))
+    return out
+
+async def fetch_hn_algolia(query="ai", hits=30):
+    url = f"https://hn.algolia.com/api/v1/search?query={query}&tags=story&hitsPerPage={hits}"
+    async with httpx.AsyncClient(timeout=15) as client:
+        r = await client.get(url)
+        r.raise_for_status()
+        j = r.json()
+        items = []
+        for h in j.get("hits", []):
+            url = canon(h["url"]) if h.get("url") else f"https://news.ycombinator.com/item?id={h['objectID']}"
+            items.append(dict(
+                source_id=999, url=url, title=h["title"], author=h.get("author"),
+                published_at=dt.datetime.fromtimestamp(h["created_at_i"]),
+                excerpt=summarize(h.get("story_text") or ""), image_url=None,
+                topics=["community","HN"], content_hash=content_hash(h["title"] or ""),
+                raw=h
+            ))
+        return items
+
+def fetch_arxiv(search="cat:cs.AI OR cat:cs.CL OR cat:cs.LG", max_results=25):
+    import xml.etree.ElementTree as ET, requests
+    api = "http://export.arxiv.org/api/query"
+    params = {"search_query": search, "start": 0, "max_results": max_results, "sortBy": "submittedDate", "sortOrder": "descending"}
+    r = requests.get(api, params=params, timeout=20)
+    r.raise_for_status()
+    root = ET.fromstring(r.text)
+    ns = {"a": "http://www.w3.org/2005/Atom"}
+    items = []
+    for entry in root.findall("a:entry", ns):
+        title = entry.findtext("a:title", default="", namespaces=ns).strip()
+        link = [l.get("href") for l in entry.findall("a:link", ns) if l.get("rel") == "alternate"]
+        url = canon(link[0] if link else "")
+        summary = entry.findtext("a:summary", default="", namespaces=ns).strip()
+        author = entry.find("a:author/a:name", ns).text if entry.find("a:author/a:name", ns) is not None else None
+        updated = entry.findtext("a:updated", default="", namespaces=ns)
+        published_at = dt.datetime.fromisoformat(updated.replace("Z","")) if updated else dt.datetime.utcnow()
+        items.append(dict(source_id=777, url=url, title=title, author=author,
+                          published_at=published_at, excerpt=summarize(summary),
+                          image_url=None, topics=["research","arXiv"], content_hash=content_hash(title+summary), raw=None))
+    return items
+
+def run():
+    with PG.cursor() as cur:
+        # Example feeds (add your own):
+        feeds = [
+            (1, "https://openai.com/blog/rss.xml"),
+            (2, "https://deepmind.google/discover/blog/feed.xml"),
+            (3, "https://ai.googleblog.com/atom.xml"),
+            (4, "https://huggingface.co/blog/feed.xml"),
+            (5, "https://techcrunch.com/category/artificial-intelligence/feed/"),
+        ]
+        for sid, url in feeds:
+            for it in fetch_rss(url, sid):
+                upsert_item(cur, it)
+        # arXiv
+        for it in fetch_arxiv():
+            upsert_item(cur, it)
+    # HN async example
+    import asyncio
+    asyncio.run(fetch_hn_algolia())
+
+if __name__ == "__main__":
+    run()
+Next.js: simple page to render top stories
+// app/page.tsx
+import Link from "next/link";
+
+async function getItems() {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE}/api/top`, { next: { revalidate: 3600 }});
+  return res.json();
+}
+
+export default async function Home() {
+  const items = await getItems();
+  return (
+    <main className="mx-auto max-w-3xl p-6 space-y-6">
+      <h1 className="text-3xl font-bold">Today in Tech & AI</h1>
+      {items.map((it:any) => (
+        <article key={it.id} className="border rounded-xl p-4">
+          <a href={it.url_canonical} target="_blank" className="text-xl font-semibold hover:underline">
+            {it.title}
+          </a>
+          <div className="text-sm text-gray-500 mt-1">
+            {it.source_name} • {new Date(it.published_at).toLocaleString()}
+          </div>
+          <p className="mt-2">{it.excerpt}</p>
+          <div className="mt-2 text-xs uppercase tracking-wide text-gray-400">{(it.topics||[]).join(" · ")}</div>
+        </article>
+      ))}
+    </main>
+  );
+}
+API route (Next.js) to read from Postgres
+// app/api/top/route.ts
+import { NextResponse } from "next/server";
+import { Pool } from "pg";
+
+const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+
+export async function GET() {
+  const { rows } = await pool.query(`
+    select id, url_canonical, title, published_at, excerpt, topics, 
+           (select name from sources s where s.id = items.source_id) as source_name
+    from items
+    order by score desc, published_at desc
+    limit 100
+  `);
+  return NextResponse.json(rows);
+}
+10) UX that users love (quick wins)
+Daily digest (email/RSS) of top 10, sent at a fixed local time.
+Topic filters (AI safety, LLMs, chips, policy, robotics, startups).
+“Seen elsewhere” badges (arXiv, HN, Product Hunt icons).
+Explainers: one “plain-English” summary per day (your value-add).
+Source toggles: let users mute outlets to reduce noise.
+11) SEO & monetization
+SEO: fast pages, structured data (NewsArticle schema for curated summaries linking out), human-written page titles/descriptions.
+Monetization: newsletter ads, sponsorship slots (“This Week in AI”), affiliate for tools (MLOps, GPUs, cloud credits), job board widget (AI roles). Google AdSense.
+Avoid: copying full articles; it tanks trust/SEO and risks takedowns.
